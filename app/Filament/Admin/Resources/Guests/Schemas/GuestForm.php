@@ -21,15 +21,34 @@ class GuestForm
                     ->schema([
                         Hidden::make('main_category_id')->default(fn() => session('main_category_id'))->dehydrated(false),
 
-                        Grid::make()->columns(fn (Get $get): int => $get('party_type') === 'custom' ? 3 : 2)->schema([
-
+                        Grid::make()->columns(fn (): int => \App\Models\Admin\TableGroup::where('main_category_id', session('main_category_id'))->exists() ? 2 : 1)->schema([
                             TextInput::make('name')
                                 ->label(__('messages.guest_name'))
                                 ->required()
-                                ->maxLength(255)
-                                ->columnSpanFull(),
+                                ->maxLength(255),
 
-                        Select::make('party_type')
+                            Select::make('table_group_id')
+                                ->label(__('messages.table_group'))
+                                ->options(function () {
+                                    return \App\Models\Admin\TableGroup::query()
+                                        ->where('main_category_id', session('main_category_id'))
+                                        ->whereIn('status', ['open', 'full'])
+                                        ->with('guests')
+                                        ->get()
+                                        ->mapWithKeys(fn ($table) => [
+                                            $table->id => ($table->number ? 'Table ' . $table->number . ' — ' : '')
+                                                . $table->name . ' (' . $table->occupied_seats . '/' . $table->capacity . ')',
+                                        ]);
+                                })
+                                ->searchable()
+                                ->nullable()
+                                ->native(false)
+                                ->visible(fn (): bool => \App\Models\Admin\TableGroup::where('main_category_id', session('main_category_id'))->exists())
+                                ->placeholder(__('messages.select_table')),
+                        ])->columnSpanFull(),
+
+                        Grid::make()->columns(fn (Get $get): int => $get('party_type') === 'custom' ? 3 : 2)->schema([
+                            Select::make('party_type')
                             ->label('Guest type')
                             ->options(['single' => 'Single · 1 person', 'couple' => 'Couple · 2 people', 'custom' => 'Custom group'])
                             ->default('single')
@@ -61,30 +80,6 @@ class GuestForm
                             ->tel()
                             ->nullable(),
                         ])->columnSpanFull(),
-
-                        Select::make('table_group_id')
-                            ->label(__('messages.table_group'))
-                            ->options(function () {
-                                $tables = \App\Models\Admin\TableGroup::query()
-                                    ->where('main_category_id', session('main_category_id'))
-                                    ->whereIn('status', ['open', 'full'])
-                                    ->with('guests')
-                                    ->get()
-                                    ->mapWithKeys(fn($t) => [$t->id => ($t->number ? 'Table ' . $t->number . ' — ' : '') . $t->name . ' (' . $t->occupied_seats . '/' . $t->capacity . ')']);
-
-                                return $tables;
-                            })
-                            ->searchable()
-                            ->nullable()
-                            ->native(false)
-                            // ← Only show if tables exist
-                            ->visible(
-                                fn() =>
-                                \App\Models\Admin\TableGroup::where('main_category_id', session('main_category_id'))
-                                    ->exists()
-                            )
-                            ->placeholder(__('messages.select_table'))
-                            ->columnSpanFull(),
 
                         Grid::make(3)->schema([
                             Select::make('tag')
