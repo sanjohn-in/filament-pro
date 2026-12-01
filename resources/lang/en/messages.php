@@ -185,6 +185,8 @@ return [
     'free' => 'Free',
     'selected' => 'Selected',
     'view' => 'View',
+    'copy_link' => 'Copy link',
+    'link_copied' => 'Invitation link copied',
     'select' => 'Select',
     'buy' => 'Buy',
     'save' => "Save",

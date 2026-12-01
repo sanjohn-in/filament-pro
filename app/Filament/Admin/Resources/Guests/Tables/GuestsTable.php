@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources\Guests\Tables;
 
 use App\Filament\Admin\Resources\Donations\Schemas\DonationForm;
+use App\Filament\Admin\Resources\Guests\GuestResource;
 use App\Models\Admin\Donation;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -14,6 +15,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Filament\Tables\Enums\RecordActionsPosition;
+use Illuminate\Support\Js;
 
 class GuestsTable
 {
@@ -26,7 +28,7 @@ class GuestsTable
                     ->searchable()
                     ->sortable(),
 
-                TextColumn::make('party_size')->label('Party size')->badge()->sortable(),
+                TextColumn::make('party_size')->label(__('messages.party_size'))->badge()->sortable(),
 
                 TextColumn::make('tag')
                     ->label(__('messages.tag'))
@@ -61,15 +63,6 @@ class GuestsTable
                     }),
 
                
-
-                TextColumn::make('invitation_url')
-                ->label('Invitation link')
-                ->limit(40) // 👀 show short
-                ->tooltip(fn ($state) => $state) // full on hover
-                ->copyable()
-                ->copyableState(fn ($record) => $record->invitation_url)
-                ->copyMessageDuration(1500)
-                ->icon('heroicon-o-link'),
 
                 TextColumn::make('note')
                 ->label(__('messages.note'))
@@ -125,7 +118,24 @@ class GuestsTable
                     ->disabled()
                     ->visible(fn ($record) => (bool) $record->donation),
 
-                // ViewAction::make(),
+                Action::make('view_page')
+                    ->label(__('messages.view'))
+                    ->icon('heroicon-o-eye')
+                    ->button()
+                    ->color('gray')
+                    ->url(fn ($record): string => GuestResource::getUrl('view', ['record' => $record])),
+
+                Action::make('copy_invitation_link')
+                    ->label(__('messages.copy_link'))
+                    ->icon('heroicon-o-clipboard-document')
+                    ->button()
+                    ->color('gray')
+                    ->alpineClickHandler(fn ($record): string => sprintf(
+                        'window.navigator.clipboard.writeText(%s); $tooltip(%s, { theme: $store.theme, timeout: 1500 })',
+                        Js::from($record->invitation_url)->toHtml(),
+                        Js::from(__('messages.link_copied'))->toHtml(),
+                    )),
+
                 EditAction::make(),
                 DeleteAction::make(),
             ], position: RecordActionsPosition::BeforeColumns)

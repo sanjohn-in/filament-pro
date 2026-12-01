@@ -2,6 +2,8 @@
 
 namespace App\Filament\Admin\Resources\TableGroups\RelationManagers;
 
+use App\Filament\Admin\Resources\Guests\GuestResource;
+use Filament\Actions\Action;
 use Filament\Actions\AssociateAction;
 use Filament\Actions\AttachAction;
 use Filament\Actions\BulkActionGroup;
@@ -19,6 +21,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Js;
 
 class GuestsRelationManager extends RelationManager
 {
@@ -74,7 +77,7 @@ class GuestsRelationManager extends RelationManager
                 default  => $state,
             }),
 
-            TextColumn::make('party_size')->label('Party size'),
+            TextColumn::make('party_size')->label(__('messages.party_size')),
 
             TextColumn::make('tag')
                 ->label(__('messages.tag'))
@@ -108,6 +111,24 @@ class GuestsRelationManager extends RelationManager
                 ),
         ])
         ->actions([
+            Action::make('view_guest')
+                ->label(__('messages.view'))
+                ->icon('heroicon-o-eye')
+                ->button()
+                ->color('gray')
+                ->url(fn ($record): string => GuestResource::getUrl('view', ['record' => $record])),
+
+            Action::make('copy_invitation_link')
+                ->label(__('messages.copy_link'))
+                ->icon('heroicon-o-clipboard-document')
+                ->button()
+                ->color('gray')
+                ->alpineClickHandler(fn ($record): string => sprintf(
+                    'window.navigator.clipboard.writeText(%s); $tooltip(%s, { theme: $store.theme, timeout: 1500 })',
+                    Js::from($record->invitation_url)->toHtml(),
+                    Js::from(__('messages.link_copied'))->toHtml(),
+                )),
+
             DissociateAction::make()
                 ->label(__('messages.remove_from_table')),
             // DeleteAction::make(),
