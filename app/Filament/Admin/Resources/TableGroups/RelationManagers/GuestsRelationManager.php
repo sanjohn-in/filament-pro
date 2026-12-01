@@ -59,6 +59,20 @@ class GuestsRelationManager extends RelationManager
 
             TextColumn::make('phone')
                 ->label(__('messages.phone')),
+                
+            TextColumn::make('is_attending')
+            ->label(__('messages.is_attending'))
+            ->badge()
+            ->color(fn (string $state): string => match ($state) {
+                'yes' => 'primary',
+                'no'  => 'danger',
+                default  => 'primary',
+            })
+            ->formatStateUsing(fn (string $state): string => match ($state) {
+                'yes' => __('messages.yes'),
+                'no'  => __('messages.no'),
+                default  => $state,
+            }),
 
             TextColumn::make('party_size')->label('Party size'),
 
