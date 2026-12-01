@@ -8,6 +8,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 class GuestForm
@@ -18,15 +19,48 @@ class GuestForm
             ->components([
                 Section::make(__('messages.guest_information'))
                     ->schema([
-                        Hidden::make('main_category_id')->default(fn() => session('main_category_id')),
+                        Hidden::make('main_category_id')->default(fn() => session('main_category_id'))->dehydrated(false),
 
-                        Grid::make(\App\Models\Admin\TableGroup::where('main_category_id', session('main_category_id'))->exists() ? 2 : 3)->schema([
+                        Grid::make(2)->schema([
 
                             TextInput::make('name')
                                 ->label(__('messages.guest_name'))
                                 ->required()
                                 ->maxLength(255)
                                 ->columnSpanFull(),
+
+                        Select::make('party_type')
+                            ->label('Guest type')
+                            ->options(['single' => 'Single · 1 person', 'couple' => 'Couple · 2 people', 'custom' => 'Custom group'])
+                            ->default('single')
+                            ->helperText('Choose Custom group to enter a different party size.')
+                            ->live()
+                            ->dehydrated(false)
+                            ->afterStateHydrated(function ($state, $record, $set): void {
+                                if ($record) {
+                                    $set('party_type', match ((int) $record->party_size) { 1 => 'single', 2 => 'couple', default => 'custom' });
+                                }
+                            })
+                            ->afterStateUpdated(function ($state, $set): void {
+                                if ($state === 'single') $set('party_size', 1);
+                                if ($state === 'couple') $set('party_size', 2);
+                                if ($state === 'custom') $set('party_size', null);
+                            })
+                            ->required(),
+
+                        TextInput::make('phone')
+                            ->label(__('messages.phone'))
+                            ->tel()
+                            ->nullable(),
+
+                        TextInput::make('party_size')
+                            ->label('Party size')
+                            ->integer()
+                            ->minValue(1)
+                            ->required(fn (Get $get): bool => $get('party_type') === 'custom')
+                            ->visible(fn (Get $get): bool => $get('party_type') === 'custom')
+                            ->dehydratedWhenHidden()
+                            ->columnSpanFull(),
 
                         ]),
 
@@ -35,15 +69,10 @@ class GuestForm
                             ->options(function () {
                                 $tables = \App\Models\Admin\TableGroup::query()
                                     ->where('main_category_id', session('main_category_id'))
-                                    ->where('status', 'open')
+                                    ->whereIn('status', ['open', 'full'])
+                                    ->with('guests')
                                     ->get()
-                                    ->mapWithKeys(fn($t) => [
-                                        $t->id => $t->name . (
-                                            __('messages.' . $t->tag) !== 'messages.' . $t->tag
-                                            ? ' - ' . __('messages.' . $t->tag)
-                                            : ''
-                                        )
-                                    ]);
+                                    ->mapWithKeys(fn($t) => [$t->id => ($t->number ? 'Table ' . $t->number . ' — ' : '') . $t->name . ' (' . $t->occupied_seats . '/' . $t->capacity . ')']);
 
                                 return $tables;
                             })
@@ -59,12 +88,6 @@ class GuestForm
                             ->placeholder(__('messages.select_table')),
 
                         Grid::make(2)->schema([
-
-                            TextInput::make('phone')
-                                ->label(__('messages.phone'))
-                                ->tel()
-                                ->nullable(),
-
                             Select::make('tag')
                                 ->label(__('messages.tag'))
                                 ->options([
@@ -80,10 +103,11 @@ class GuestForm
                             Select::make('is_attending')
                                 ->label(__('messages.is_attending'))
                                 ->options([
+                                    'pending' => 'Pending',
                                     'yes' => __('messages.yes'),
                                     'no' => __('messages.no'),
                                 ])
-                                ->default('yes')
+                                ->default('pending')
                                 ->required(),
                             Select::make('lang')
                                 ->label(__('messages.language'))

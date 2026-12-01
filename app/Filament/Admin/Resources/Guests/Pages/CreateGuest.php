@@ -8,4 +8,11 @@ use Filament\Resources\Pages\CreateRecord;
 class CreateGuest extends CreateRecord
 {
     protected static string $resource = GuestResource::class;
+
+    protected function mutateFormDataBeforeCreate(array $data): array
+    {
+        $data['main_category_id'] = session('main_category_id');
+
+        return $data;
+    }
 }

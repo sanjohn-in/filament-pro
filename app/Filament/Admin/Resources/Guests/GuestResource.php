@@ -9,6 +9,7 @@ use App\Filament\Admin\Resources\Guests\Pages\ViewGuest;
 use App\Filament\Admin\Resources\Guests\Schemas\GuestForm;
 use App\Filament\Admin\Resources\Guests\Schemas\GuestInfolist;
 use App\Filament\Admin\Resources\Guests\Tables\GuestsTable;
+use App\Filament\Admin\Resources\Guests\RelationManagers\DonationsRelationManager;
 use App\Models\Admin\Guest;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -52,7 +53,7 @@ class GuestResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            DonationsRelationManager::class,
         ];
     }
 
@@ -60,9 +61,9 @@ class GuestResource extends Resource
     {
         return [
             'index' => ListGuests::route('/'),
-            // 'create' => CreateGuest::route('/create'),
-            // 'view' => ViewGuest::route('/{record}'),
-            // 'edit' => EditGuest::route('/{record}/edit'),
+            'create' => CreateGuest::route('/create'),
+            'view' => ViewGuest::route('/{record}'),
+            'edit' => EditGuest::route('/{record}/edit'),
         ];
     }
     public static function canViewAny(): bool

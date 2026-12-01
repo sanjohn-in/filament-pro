@@ -58,8 +58,8 @@ class EventController extends Controller
                 $theme->id = (int) $id;
             }
         }
-        $guest = $request->query('gid')
-            ? Guest::find($request->query('gid'))
+        $guest = $request->query('invite')
+            ? Guest::where('invitation_token', $request->query('invite'))->where('main_category_id', $event->id)->first()
             : null;
 
         $music = Configuration::where('slug', '=', 'music')->value('value');
@@ -103,7 +103,7 @@ class EventController extends Controller
     {
         $request->validate(['wishes' => 'required|string|max:1000']);
 
-        $guest = Guest::findOrFail($gid);
+        $guest = $this->findInvitationGuest($slug, $gid);
         $guest->update(['note' => $request->input('wishes')]);
 
         return response()->json(['success' => true]);
@@ -115,7 +115,7 @@ class EventController extends Controller
      */
     public function getDonationStatus($slug, $gid)
     {
-        $guest    = Guest::with('donation')->findOrFail($gid);
+        $guest    = $this->findInvitationGuest($slug, $gid)->load('donation');
         $donation = $guest->donation;
 
         return response()->json([
@@ -144,7 +144,7 @@ class EventController extends Controller
             'note'           => 'nullable|string|max:500',
         ]);
 
-        $guest = Guest::findOrFail($gid);
+        $guest = $this->findInvitationGuest($slug, $gid);
 
         Donation::updateOrCreate(
             ['guest_id' => $guest->id],
@@ -170,9 +170,9 @@ class EventController extends Controller
         $locale = $request->query('lang') === 'en' ? 'en' : 'km';
         $request->validate(['status' => 'required|in:yes,no']);
 
-        $guest = Guest::findOrFail($gid);
+        $guest = $this->findInvitationGuest($slug, $gid);
         $isAttending = $request->input('status');
-        $guest->update(['is_attending' => $isAttending]);
+        $guest->forceFill(['is_attending' => $isAttending, 'rsvp_at' => now()])->save();
 
         // Personalised message using the saved value
         $message = ($locale === 'en')
@@ -188,5 +188,13 @@ class EventController extends Controller
             'is_attending' => $guest->is_attending,
             'message'      => $message,
         ]);
+    }
+
+    private function findInvitationGuest(string $slug, string $token): Guest
+    {
+        return Guest::query()
+            ->where('invitation_token', $token)
+            ->whereHas('mainCategory', fn ($query) => $query->where('slug', $slug))
+            ->firstOrFail();
     }
 }

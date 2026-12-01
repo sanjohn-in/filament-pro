@@ -10,6 +10,7 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rules\Unique;
 
 class TableGroupForm
 {
@@ -18,16 +19,54 @@ class TableGroupForm
         return $schema
             ->components([
                 Hidden::make('main_category_id')
-                ->default(fn () => session('main_category_id')),
+                ->default(fn () => session('main_category_id'))
+                ->dehydrated(false),
                 
                 Hidden::make('user_id')
                 ->default(fn () => Auth::id()),
 
+                Hidden::make('name_is_auto')->default(true),
+
                 TextInput::make('name')
                             ->label(__('messages.name'))
+                            ->default(fn () => \App\Models\Admin\TableGroup::suggestedName(
+                                \App\Models\Admin\TableGroup::nextNumberForCategory((int) session('main_category_id'))
+                            ))
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn ($set) => $set('name_is_auto', false))
+                            ->helperText('The name follows the table number until you customize it.')
                             ->required()
                             ->maxLength(255)
-                            ->placeholder('Table 1, VIP Table, Table A...'),
+                            ->placeholder('Table One, VIP Table...'),
+
+                TextInput::make('number')
+                    ->label('Table number')
+                    ->integer()
+                    ->minValue(1)
+                    ->default(fn () => (string) \App\Models\Admin\TableGroup::nextNumberForCategory((int) session('main_category_id')))
+                    ->live(onBlur: true)
+                    ->afterStateUpdated(function ($state, $get, $set): void {
+                        if ($get('name_is_auto') && filled($state) && (int) $state > 0) {
+                            $set('name', \App\Models\Admin\TableGroup::suggestedName((int) $state));
+                        }
+                    })
+                    ->maxLength(50)
+                    ->required()
+                    ->unique(
+                        table: 'table_groups',
+                        column: 'number',
+                        ignoreRecord: true,
+                        modifyRuleUsing: fn (Unique $rule) => $rule->where('main_category_id', session('main_category_id')),
+                    )
+                    ->helperText('Table numbers update when you reorder or delete tables.')
+                    ->placeholder('1, 2, A, B...'),
+
+                TextInput::make('capacity')
+                    ->label('Seat capacity')
+                    ->integer()
+                    ->minValue(1)
+                    ->default(10)
+                    ->required(),
 
 
                 Grid::make(2)->schema([

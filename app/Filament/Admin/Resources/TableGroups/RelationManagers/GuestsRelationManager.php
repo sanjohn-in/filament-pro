@@ -12,7 +12,6 @@ use Filament\Actions\DetachAction;
 use Filament\Actions\DetachBulkAction;
 use Filament\Actions\DissociateAction;
 use Filament\Actions\DissociateBulkAction;
-use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -61,6 +60,8 @@ class GuestsRelationManager extends RelationManager
             TextColumn::make('phone')
                 ->label(__('messages.phone')),
 
+            TextColumn::make('party_size')->label('Party size'),
+
             TextColumn::make('tag')
                 ->label(__('messages.tag'))
                 ->badge()
@@ -93,7 +94,6 @@ class GuestsRelationManager extends RelationManager
                 ),
         ])
         ->actions([
-            // EditAction::make(),
             DissociateAction::make()
                 ->label(__('messages.remove_from_table')),
             // DeleteAction::make(),

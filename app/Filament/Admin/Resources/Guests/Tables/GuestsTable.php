@@ -26,6 +26,8 @@ class GuestsTable
                     ->searchable()
                     ->sortable(),
 
+                TextColumn::make('party_size')->label('Party size')->badge()->sortable(),
+
                 TextColumn::make('tag')
                     ->label(__('messages.tag'))
                     ->badge()
@@ -51,40 +53,29 @@ class GuestsTable
                         'no'  => 'danger',
                         default  => 'primary',
                     })
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                    ->formatStateUsing(fn (?string $state): string => match ($state) {
                         'yes' => __('messages.yes'),
                         'no'  => __('messages.no'),
+                        'pending' => 'Pending',
                         default  => $state,
                     }),
 
                
 
-                TextColumn::make('guest_link')
-                ->label(__('messages.link'))
-                ->getStateUsing(function ($record) {
-                    $domain = \App\Models\Admin\Configuration::where('slug', 'domain')->value('link');
-                    // return $record->mainCategory;
-                    return rtrim($domain, '/') . '/events/' . $record->mainCategory->slug  . '/template/' 
-                     . ($record->mainCategory->default_theme_id ?? 1) . '/'
-                     . '?gid=' . $record->id . '&lang=' . $record->lang;
-                })
+                TextColumn::make('invitation_url')
+                ->label('Invitation link')
                 ->limit(40) // 👀 show short
                 ->tooltip(fn ($state) => $state) // full on hover
                 ->copyable()
-                ->copyableState(fn ($record) => 
-                    rtrim(\App\Models\Admin\Configuration::where('slug', 'domain')->value('link'), '/') 
-                    . '/events/' . $record->mainCategory->slug  
-                    . '/template/' 
-                    . ($record->mainCategory->default_theme_id ?? 1) . '/'
-                    .
-                    '?gid=' . $record->id . '&lang=' . $record->lang
-                )
+                ->copyableState(fn ($record) => $record->invitation_url)
                 ->copyMessageDuration(1500)
                 ->icon('heroicon-o-link'),
 
                 TextColumn::make('note')
                 ->label(__('messages.note'))
                 ->limit(40),
+
+                TextColumn::make('tableGroup.name')->label('Table')->placeholder('Unassigned'),
 
                 TextColumn::make('phone')
                 ->label(__('messages.phone'))
@@ -107,6 +98,8 @@ class GuestsTable
                         'both_site'  => __('messages.both_site'),
                         'other' => __('messages.other')
                     ]),
+                SelectFilter::make('is_attending')->label('RSVP')->options(['pending' => 'Pending', 'yes' => __('messages.yes'), 'no' => __('messages.no')]),
+                SelectFilter::make('table_group_id')->label('Table')->options(fn () => \App\Models\Admin\TableGroup::where('main_category_id', session('main_category_id'))->pluck('name', 'id')),
             ])
             ->recordActions([
                 Action::make('tie_hand')

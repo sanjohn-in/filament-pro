@@ -19,27 +19,13 @@ class GuestInfolist
                     ->label(__('messages.phone'))
                     ->placeholder('-'),
 
-                TextEntry::make('link')
-                ->getStateUsing(function ($record) {
-                    $domain = \App\Models\Admin\Configuration::where('slug', 'domain')->value('link');
-                    // return $record->mainCategory;
-                        return rtrim($domain, '/') . '/events/' . $record->mainCategory->slug  . '/template/' 
-                        . ($record->mainCategory->default_theme_id ?? 1) . '/'
-                        . '?gid=' . $record->id . '&lang=' . $record->lang;
-                    })
+                TextEntry::make('invitation_url')
                     ->limit(40) // 👀 show short
                     ->tooltip(fn ($state) => $state) // full on hover
                     ->label(__('messages.link'))
 
                     ->copyable()
-                    ->copyableState(fn ($record) => 
-                        rtrim(\App\Models\Admin\Configuration::where('slug', 'domain')->value('link'), '/') 
-                        . '/events/' . $record->mainCategory->slug  
-                        . '/template/' 
-                        . ($record->mainCategory->default_theme_id ?? 1) . '/'
-                        .
-                        '?gid=' . $record->id . '&lang=' . $record->lang
-                    )
+                    ->copyableState(fn ($record) => $record->invitation_url)
                     ->placeholder('-'),
                 
                     Grid::make(2)->schema([
@@ -56,8 +42,15 @@ class GuestInfolist
 
                     TextEntry::make('is_attending')
                     ->label(__('messages.is_attending'))
-                    ->formatStateUsing(fn ($state) => __("messages.$state"))
+                    ->formatStateUsing(fn ($state) => match ($state) {
+                        'pending' => 'Pending',
+                        'yes' => __('messages.yes'),
+                        'no' => __('messages.no'),
+                        default => $state,
+                    })
                     ->placeholder('-'),
+                TextEntry::make('party_size')->label('Party size'),
+                TextEntry::make('tableGroup.name')->label('Assigned table')->placeholder('Unassigned'),
                 TextEntry::make('note')
                 ->label(__('messages.note'))
                 ->placeholder('-'),

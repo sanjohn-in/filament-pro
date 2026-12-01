@@ -2,12 +2,11 @@
 
 namespace App\Filament\Admin\Resources\TableGroups\Tables;
 
+use App\Models\Admin\TableGroup;
 use Filament\Actions\BulkActionGroup;
-use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Grouping\Group;
@@ -24,12 +23,18 @@ class TableGroupsTable
                 ->searchable()
                 ->sortable(),
 
+                TextColumn::make('number')->label('Number')->placeholder('—'),
+
                 TextColumn::make('guests_count')
                     ->label(__('messages.guests'))
                     ->counts('guests')
                     ->badge()
                     ->color('info')
                     ->sortable(),
+
+                TextColumn::make('occupancy')
+                    ->label('Occupied / available seats')
+                    ->state(fn ($record) => $record->occupied_seats . '/' . $record->capacity . ' occupied · ' . $record->available_seats . ' available'),
 
                TextColumn::make('note')
                     ->label(__('messages.note'))
@@ -58,6 +63,21 @@ class TableGroupsTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             
+            ->defaultSort('sort_order')
+            ->reorderable(
+                'sort_order',
+                condition: function (Table $table): bool {
+                    $livewire = $table->getLivewire();
+                    $activeFilters = collect($livewire->getTableFiltersForm()->getState())
+                        ->flatten()
+                        ->filter(fn ($value) => filled($value));
+
+                    return ! $livewire->hasTableSearch()
+                        && blank($livewire->getTableColumnSearches())
+                        && $activeFilters->isEmpty();
+                },
+            )
+            ->afterReordering(fn () => TableGroup::renumberForCategory((int) session('main_category_id')))
             ->filters([
                 SelectFilter::make('status')
                     ->label(__('messages.status'))
@@ -68,7 +88,6 @@ class TableGroupsTable
                     ]),
             ])
             ->recordActions([
-                ViewAction::make(),
                 EditAction::make(),
                 DeleteAction::make(),
             ])

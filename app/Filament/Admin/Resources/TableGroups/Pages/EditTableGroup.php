@@ -10,6 +10,13 @@ class EditTableGroup extends EditRecord
 {
     protected static string $resource = TableGroupResource::class;
 
+    protected function mutateFormDataBeforeSave(array $data): array
+    {
+        $data['main_category_id'] = session('main_category_id');
+
+        return $data;
+    }
+
     protected function getHeaderActions(): array
     {
         return [
