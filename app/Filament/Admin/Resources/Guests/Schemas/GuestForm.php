@@ -21,7 +21,7 @@ class GuestForm
                     ->schema([
                         Hidden::make('main_category_id')->default(fn() => session('main_category_id'))->dehydrated(false),
 
-                        Grid::make(2)->schema([
+                        Grid::make()->columns(fn (Get $get): int => $get('party_type') === 'custom' ? 3 : 2)->schema([
 
                             TextInput::make('name')
                                 ->label(__('messages.guest_name'))
@@ -48,21 +48,19 @@ class GuestForm
                             })
                             ->required(),
 
-                        TextInput::make('phone')
-                            ->label(__('messages.phone'))
-                            ->tel()
-                            ->nullable(),
-
                         TextInput::make('party_size')
                             ->label('Party size')
                             ->integer()
                             ->minValue(1)
                             ->required(fn (Get $get): bool => $get('party_type') === 'custom')
                             ->visible(fn (Get $get): bool => $get('party_type') === 'custom')
-                            ->dehydratedWhenHidden()
-                            ->columnSpanFull(),
+                            ->dehydratedWhenHidden(),
 
-                        ]),
+                        TextInput::make('phone')
+                            ->label(__('messages.phone'))
+                            ->tel()
+                            ->nullable(),
+                        ])->columnSpanFull(),
 
                         Select::make('table_group_id')
                             ->label(__('messages.table_group'))
@@ -85,9 +83,10 @@ class GuestForm
                                 \App\Models\Admin\TableGroup::where('main_category_id', session('main_category_id'))
                                     ->exists()
                             )
-                            ->placeholder(__('messages.select_table')),
+                            ->placeholder(__('messages.select_table'))
+                            ->columnSpanFull(),
 
-                        Grid::make(2)->schema([
+                        Grid::make(3)->schema([
                             Select::make('tag')
                                 ->label(__('messages.tag'))
                                 ->options([
@@ -97,9 +96,7 @@ class GuestForm
                                     'other' => __('messages.other'),
                                 ])
                                 ->required(),
-                        ]),
 
-                        Grid::make(2)->schema([
                             Select::make('is_attending')
                                 ->label(__('messages.is_attending'))
                                 ->options([
@@ -116,8 +113,7 @@ class GuestForm
                                     'en' => __('messages.english'),
                                 ])->default('kh')
                                 ->required(),
-
-                        ])->columnSpan(\App\Models\Admin\TableGroup::where('main_category_id', session('main_category_id'))->exists() ? 1 : 2),
+                        ])->columnSpanFull(),
 
                         Textarea::make('note')
                             ->label(__('messages.note'))
