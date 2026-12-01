@@ -158,6 +158,14 @@ class TableGroup extends Model
 
     public function getOccupiedSeatsAttribute(): int
     {
+        if (array_key_exists('people_count', $this->attributes)) {
+            return (int) $this->attributes['people_count'];
+        }
+
+        if ($this->relationLoaded('guests')) {
+            return (int) $this->guests->sum('party_size');
+        }
+
         return (int) $this->guests()->sum('party_size');
     }
 

@@ -47,7 +47,8 @@ class TableGroupResource extends Resource
     {
         $categoryId = session('main_category_id');
         return parent::getEloquentQuery()
-            ->when($categoryId, fn ($query) => $query->where('main_category_id', $categoryId));
+            ->when($categoryId, fn ($query) => $query->where('main_category_id', $categoryId))
+            ->withSum('guests as people_count', 'party_size');
     }
     
 

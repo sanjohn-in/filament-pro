@@ -40,7 +40,7 @@ class TableGroupForm
                             ->placeholder('Table One, VIP Table...'),
 
                 TextInput::make('number')
-                    ->label('Table number')
+                    ->label(__('messages.table_number'))
                     ->integer()
                     ->minValue(1)
                     ->default(fn () => (string) \App\Models\Admin\TableGroup::nextNumberForCategory((int) session('main_category_id')))
@@ -58,11 +58,11 @@ class TableGroupForm
                         ignoreRecord: true,
                         modifyRuleUsing: fn (Unique $rule) => $rule->where('main_category_id', session('main_category_id')),
                     )
-                    ->helperText('Table numbers update when you reorder or delete tables.')
+                    ->helperText(__('messages.table_number_helper'))
                     ->placeholder('1, 2, A, B...'),
 
                 TextInput::make('capacity')
-                    ->label('Seat capacity')
+                    ->label(__('messages.seat_capacity'))
                     ->integer()
                     ->minValue(1)
                     ->default(10)

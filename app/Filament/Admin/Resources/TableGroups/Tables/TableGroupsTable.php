@@ -23,18 +23,18 @@ class TableGroupsTable
                 ->searchable()
                 ->sortable(),
 
-                TextColumn::make('number')->label('Number')->placeholder('—'),
+                TextColumn::make('number')->label(__('messages.number'))->placeholder('—'),
 
-                TextColumn::make('guests_count')
-                    ->label(__('messages.guests'))
-                    ->counts('guests')
+                TextColumn::make('people_count')
+                    ->label(__('messages.guests_people'))
+                    ->default(0)
                     ->badge()
                     ->color('info')
                     ->sortable(),
 
                 TextColumn::make('occupancy')
-                    ->label('Occupied / available seats')
-                    ->state(fn ($record) => $record->occupied_seats . '/' . $record->capacity . ' occupied · ' . $record->available_seats . ' available'),
+                    ->label(__('messages.occupied_available_seats'))
+                    ->state(fn ($record) => $record->occupied_seats . '/' . $record->capacity . ' ' . __('messages.occupied') . ' · ' . $record->available_seats . ' ' . __('messages.available')),
 
                TextColumn::make('note')
                     ->label(__('messages.note'))

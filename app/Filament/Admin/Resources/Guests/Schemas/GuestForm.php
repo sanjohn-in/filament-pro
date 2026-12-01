@@ -49,10 +49,14 @@ class GuestForm
 
                         Grid::make()->columns(fn (Get $get): int => $get('party_type') === 'custom' ? 3 : 2)->schema([
                             Select::make('party_type')
-                            ->label('Guest type')
-                            ->options(['single' => 'Single · 1 person', 'couple' => 'Couple · 2 people', 'custom' => 'Custom group'])
+                            ->label(__('messages.guest_type'))
+                            ->options([
+                                'single' => __('messages.guest_type_single'),
+                                'couple' => __('messages.guest_type_couple'),
+                                'custom' => __('messages.guest_type_custom'),
+                            ])
                             ->default('single')
-                            ->helperText('Choose Custom group to enter a different party size.')
+                            ->helperText(__('messages.guest_type_custom_helper'))
                             ->live()
                             ->dehydrated(false)
                             ->afterStateHydrated(function ($state, $record, $set): void {
@@ -68,7 +72,7 @@ class GuestForm
                             ->required(),
 
                         TextInput::make('party_size')
-                            ->label('Party size')
+                            ->label(__('messages.party_size'))
                             ->integer()
                             ->minValue(1)
                             ->required(fn (Get $get): bool => $get('party_type') === 'custom')
@@ -95,7 +99,7 @@ class GuestForm
                             Select::make('is_attending')
                                 ->label(__('messages.is_attending'))
                                 ->options([
-                                    'pending' => 'Pending',
+                                    'pending' => __('messages.pending'),
                                     'yes' => __('messages.yes'),
                                     'no' => __('messages.no'),
                                 ])
