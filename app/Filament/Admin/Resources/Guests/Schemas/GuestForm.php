@@ -76,6 +76,7 @@ class GuestForm
 
                             TextInput::make('party_size')
                                 ->label(__('messages.party_size'))
+                                ->default(1)
                                 ->integer()
                                 ->minValue(1)
                                 ->helperText(__('messages.party_size_helper'))

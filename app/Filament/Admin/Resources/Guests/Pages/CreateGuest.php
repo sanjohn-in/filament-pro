@@ -12,6 +12,7 @@ class CreateGuest extends CreateRecord
     protected function mutateFormDataBeforeCreate(array $data): array
     {
         $data['main_category_id'] = session('main_category_id');
+        $data['party_size'] = (int) ($data['party_size'] ?? 1);
 
         return $data;
     }
