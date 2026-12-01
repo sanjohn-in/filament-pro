@@ -33,7 +33,7 @@ class GuestForm
                                     return \App\Models\Admin\TableGroup::query()
                                         ->where('main_category_id', session('main_category_id'))
                                         ->whereIn('status', ['open', 'full'])
-                                        ->with('guests')
+                                        ->withSum('guests as people_count', 'party_size')
                                         ->get()
                                         ->mapWithKeys(fn ($table) => [
                                             $table->id => ($table->number ? 'Table ' . $table->number . ' — ' : '')

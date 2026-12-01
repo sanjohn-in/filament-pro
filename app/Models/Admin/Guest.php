@@ -111,7 +111,7 @@ class Guest extends Model
 
     public function getInvitationUrlAttribute(): string
     {
-        $domain = rtrim((string) Configuration::where('slug', 'domain')->value('link'), '/');
+        $domain = rtrim((string) once(fn () => Configuration::where('slug', 'domain')->value('link')), '/');
         $slug = $this->mainCategory?->slug;
         $themeId = $this->mainCategory?->default_theme_id ?? 1;
 

@@ -111,7 +111,7 @@ class GuestsTable
                 ->action(function (array $data): void {
                     Donation::create($data);
                 })
-                ->visible(fn ($record) => ! $record->donation()->exists())
+                ->visible(fn ($record) => ! $record->donation)
                 ->successNotificationTitle(__('messages.donation_created'))
                 ->modalHeading(__('messages.tie_hand'))
                 ->modalSubmitActionLabel(__('messages.save'))
@@ -123,7 +123,7 @@ class GuestsTable
                     ->color('secondary')
                     ->icon('heroicon-o-check-circle')
                     ->disabled()
-                    ->visible(fn ($record) => $record->donation()->exists()),
+                    ->visible(fn ($record) => (bool) $record->donation),
 
                 // ViewAction::make(),
                 EditAction::make(),

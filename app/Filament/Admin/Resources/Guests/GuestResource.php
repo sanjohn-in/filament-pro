@@ -47,8 +47,13 @@ class GuestResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        $query = parent::getEloquentQuery()->where('main_category_id', session('main_category_id'));
-        return $query;
+        return parent::getEloquentQuery()
+            ->where('main_category_id', session('main_category_id'))
+            ->with([
+                'mainCategory:id,slug,default_theme_id',
+                'tableGroup:id,name',
+                'donation:id,guest_id',
+            ]);
     }
     public static function getRelations(): array
     {
