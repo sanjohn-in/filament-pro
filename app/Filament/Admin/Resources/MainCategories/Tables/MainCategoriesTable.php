@@ -80,7 +80,7 @@ class MainCategoriesTable
         
             ->recordActions([
                 ViewAction::make(),
-                EditAction::make(),
+                EditAction::make()->modalWidth('7xl'),
                 DeleteAction::make()
                 ->after(function () {
                     session()->forget('main_category_id');
