@@ -47,42 +47,46 @@ class GuestForm
                                 ->placeholder(__('messages.select_table')),
                         ])->columnSpanFull(),
 
-                        Grid::make()->columns(fn (Get $get): int => $get('party_type') === 'custom' ? 3 : 2)->schema([
+                        Grid::make()->columns(['default' => 1, 'md' => 2, 'xl' => 3])->schema([
                             Select::make('party_type')
-                            ->label(__('messages.guest_type'))
-                            ->options([
-                                'single' => __('messages.guest_type_single'),
-                                'couple' => __('messages.guest_type_couple'),
-                                'custom' => __('messages.guest_type_custom'),
-                            ])
-                            ->default('single')
-                            ->helperText(__('messages.guest_type_custom_helper'))
-                            ->live()
-                            ->dehydrated(false)
-                            ->afterStateHydrated(function ($state, $record, $set): void {
-                                if ($record) {
-                                    $set('party_type', match ((int) $record->party_size) { 1 => 'single', 2 => 'couple', default => 'custom' });
-                                }
-                            })
-                            ->afterStateUpdated(function ($state, $set): void {
-                                if ($state === 'single') $set('party_size', 1);
-                                if ($state === 'couple') $set('party_size', 2);
-                                if ($state === 'custom') $set('party_size', null);
-                            })
-                            ->required(),
+                                ->label(__('messages.guest_type'))
+                                ->options([
+                                    'single' => __('messages.guest_type_single'),
+                                    'couple' => __('messages.guest_type_couple'),
+                                    'custom' => __('messages.guest_type_custom'),
+                                ])
+                                ->default('single')
+                                ->helperText(__('messages.guest_type_custom_helper'))
+                                ->live()
+                                ->dehydrated(false)
+                                ->afterStateHydrated(function ($state, $record, $set): void {
+                                    if ($record) {
+                                        $set('party_type', match ((int) $record->party_size) { 1 => 'single', 2 => 'couple', default => 'custom' });
+                                    }
+                                })
+                                ->afterStateUpdated(function ($state, $set): void {
+                                    if ($state === 'single') $set('party_size', 1);
+                                    if ($state === 'couple') $set('party_size', 2);
+                                    if ($state === 'custom') $set('party_size', null);
+                                })
+                                ->columnSpan(fn (Get $get): int|array => $get('party_type') === 'custom'
+                                    ? 1
+                                    : ['default' => 1, 'md' => 1, 'xl' => 2])
+                                ->required(),
 
-                        TextInput::make('party_size')
-                            ->label(__('messages.party_size'))
-                            ->integer()
-                            ->minValue(1)
-                            ->required(fn (Get $get): bool => $get('party_type') === 'custom')
-                            ->visible(fn (Get $get): bool => $get('party_type') === 'custom')
-                            ->dehydratedWhenHidden(),
+                            TextInput::make('party_size')
+                                ->label(__('messages.party_size'))
+                                ->integer()
+                                ->minValue(1)
+                                ->helperText(__('messages.party_size_helper'))
+                                ->required(fn (Get $get): bool => $get('party_type') === 'custom')
+                                ->visible(fn (Get $get): bool => $get('party_type') === 'custom')
+                                ->dehydratedWhenHidden(),
 
-                        TextInput::make('phone')
-                            ->label(__('messages.phone'))
-                            ->tel()
-                            ->nullable(),
+                            TextInput::make('phone')
+                                ->label(__('messages.phone'))
+                                ->tel()
+                                ->nullable(),
                         ])->columnSpanFull(),
 
                         Grid::make(3)->schema([

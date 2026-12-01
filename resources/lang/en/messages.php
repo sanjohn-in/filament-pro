@@ -74,6 +74,8 @@ return [
     'guest_type_custom' => 'Custom group',
     'guest_type_custom_helper' => 'Choose Custom group to enter a different party size.',
     'party_size' => 'Party size',
+    'party_size_helper' => 'Enter the total people in this invitation. The assigned table must have enough seats.',
+    'table_seats_available' => 'The selected table has only :count seats available. Choose a table with enough seats or clear the table assignment.',
     'pending' => 'Pending',
     'guest_information' => 'Guest Information',
     'bride_site' => 'Bride site',

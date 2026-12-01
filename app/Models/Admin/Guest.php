@@ -76,7 +76,9 @@ class Guest extends Model
 
             if ($alreadyAssigned + (int) $guest->party_size > (int) $table->capacity) {
                 throw ValidationException::withMessages([
-                    'table_group_id' => "This table has only " . max(0, $table->capacity - $alreadyAssigned) . ' seats available.',
+                    'table_group_id' => __('messages.table_seats_available', [
+                        'count' => max(0, $table->capacity - $alreadyAssigned),
+                    ]),
                 ]);
             }
         });
