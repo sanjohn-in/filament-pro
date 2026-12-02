@@ -208,7 +208,7 @@ return [
     'background_color' => 'Background Color',
     'schedules' => 'Schedules',
     'add_schedule' => 'Add Schedule',
-    'portfolios_helper' => 'You can upload up to 14 images. Drag images to change their display order.',
+    'portfolios_helper' => 'You can upload up to 24 images. Drag images to change their display order.',
     'ceremony_label_en' => 'Label (English)',
     'ceremony_label_kh' => 'Label (khmer)',
     'ceremony_time' => 'Time',
