@@ -120,7 +120,9 @@ class MainCategoryForm
                     Tab::make('Location & schedule')
                         ->schema([
                             Grid::make(2)->schema([
-                                TextInput::make('google_map')->label(__('messages.google_map')),
+                                TextInput::make('google_map')
+                                    ->label(__('messages.google_map'))
+                                    ->helperText(__('messages.google_map_helper')),
                                 Textarea::make('address')
                                     ->label(__('messages.address'))
                                     ->rows(2),
@@ -206,7 +208,8 @@ class MainCategoryForm
                                 })
                                 ->image()
                                 ->multiple()
-                                ->maxFiles(9)
+                                ->maxFiles(24)
+                                ->reorderable()
                                 ->helperText(__('messages.portfolios_helper'))
                                 ->panelLayout('grid')
                                 ->imageEditor()

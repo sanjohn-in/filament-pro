@@ -168,7 +168,8 @@ class SelectCategory extends Page
 
                             TextInput::make('google_map')
                             ->placeholder('https://maps.app.goo.gl/sQsL8f5PGFqqhmtB6')
-                            ->label(__('messages.google_map')),
+                            ->label(__('messages.google_map'))
+                            ->helperText(__('messages.google_map_helper')),
     
                             Textarea::make('address')
                                 ->placeholder('Phnom Penh, St271, Cambodia')
@@ -266,7 +267,8 @@ class SelectCategory extends Page
                                 })
                                 ->image()
                                 ->multiple()
-                                ->maxFiles(9)
+                                ->maxFiles(24)
+                                ->reorderable()
                                 ->helperText(__('messages.portfolios_helper'))
                                 ->panelLayout('grid')
                                 ->imageEditor()

@@ -53,7 +53,8 @@ return [
 
     'slug' => 'Slug',
     'create_category' => 'Create Category',
-    'google_map' => 'Goolge map',
+    'google_map' => 'Google Maps link',
+    'google_map_helper' => 'Paste a Google Maps share link. The venue address is used to show the embedded map; the button opens the exact shared location.',
     'cover_image' => "Cover Image",
     'open' => 'Open',
     'select_category' => 'Select Category',
@@ -207,7 +208,7 @@ return [
     'background_color' => 'Background Color',
     'schedules' => 'Schedules',
     'add_schedule' => 'Add Schedule',
-    'portfolios_helper' => 'You can upload up to 9 images only.',
+    'portfolios_helper' => 'You can upload up to 14 images. Drag images to change their display order.',
     'ceremony_label_en' => 'Label (English)',
     'ceremony_label_kh' => 'Label (khmer)',
     'ceremony_time' => 'Time',

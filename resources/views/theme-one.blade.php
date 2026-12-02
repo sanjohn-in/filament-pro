@@ -761,34 +761,66 @@
         .khmer-timeline-item {
             position: relative;
             display: flex;
-            align-items: flex-start;
-            gap: 16px;
-            padding: 14px 0;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            border: 1px solid var(--border-light);
+            border-radius: 18px;
+            background: var(--card-bg);
+            box-shadow: 0 4px 14px rgba({{ $primaryRgb }}, 0.07);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
-        .khmer-timeline-item:not(:last-child)::after {
-            content: '';
-            position: absolute;
-            left: 20px;
-            top: 50px;
-            bottom: -6px;
-            width: 2px;
-            background: linear-gradient(180deg, var(--primary), var(--border-light));
+        .khmer-timeline-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba({{ $primaryRgb }}, 0.12);
         }
         .khmer-timeline-icon {
             flex-shrink: 0;
-            width: 42px;
-            height: 42px;
+            width: 40px;
+            height: 40px;
             border-radius: 50%;
-            background: linear-gradient(135deg, var(--primary-bright), var(--primary), var(--primary-dark));
-            border: 2px solid var(--card-bg);
+            background: var(--primary-tint);
+            border: 1px solid var(--border-primary);
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #ffffff;
-            font-size: 15px;
+            color: var(--primary-heading);
+            font-size: 12px;
             font-weight: bold;
             z-index: 1;
-            box-shadow: 0 4px 12px rgba({{ $primaryRgb }}, 0.3);
+        }
+        .wedding-section-icon {
+            width: 46px;
+            height: 46px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            color: var(--primary);
+            background: var(--primary-tint);
+            border: 1px solid var(--border-primary);
+            box-shadow: 0 4px 14px rgba({{ $primaryRgb }}, 0.1);
+        }
+        .schedule-time {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border: 1px solid var(--border-light);
+            border-radius: 999px;
+            background: var(--primary-tint);
+            color: var(--primary-heading);
+            font-size: 0.75rem;
+            line-height: 1.2;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+        .schedule-label {
+            margin-top: 8px;
+            color: var(--text-color);
+            font-size: 0.95rem;
+            line-height: 1.55;
+            font-weight: 600;
         }
 
         .btn-gold-royal {
@@ -1271,16 +1303,28 @@
 
       {{-- GALLERY --}}
     @if(($event->portfolios ?? false) && count($event->portfolios) > 0)
+    @php($isLargeGallery = count($event->portfolios) > 9)
     <section class="py-8 px-4">
-        <div class="max-w-3xl mx-auto">
-            <div class="text-center mb-6 reveal">
-                <span class="text-xl theme-primary-text">🪷</span>
-                <h2 class="f-moul text-base theme-heading mt-1">{{ $translations['gallery_title'] }}</h2>
+        <div class="{{ $isLargeGallery ? 'max-w-5xl' : 'max-w-3xl' }} mx-auto">
+            <div class="text-center mb-7 reveal">
+                <div class="flex items-center justify-center gap-3 mb-3">
+                    <span class="h-px w-10" style="background: var(--border-primary)"></span>
+                    <span class="wedding-section-icon" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12.5" cy="19" r="8.5" />
+                            <circle cx="19.5" cy="19" r="8.5" />
+                            <path d="m16 4.5-2.7 3.6L16 11l2.7-2.9L16 4.5Z" />
+                        </svg>
+                    </span>
+                    <span class="h-px w-10" style="background: var(--border-primary)"></span>
+                </div>
+                <h2 class="f-moul text-lg md:text-xl theme-heading">{{ $translations['gallery_title'] }}</h2>
+                <div class="h-px w-12 mx-auto mt-3" style="background: var(--border-light)"></div>
             </div>
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-3 reveal">
+            <div class="grid {{ $isLargeGallery ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' : 'grid-cols-2 md:grid-cols-3' }} gap-3 reveal">
                 @foreach($event->portfolios as $i => $photo)
-                <a href="{{ asset('storage/' . $photo) }}" data-fancybox="gallery" class="rounded-xl overflow-hidden border shadow-sm block aspect-square theme-border theme-tint-bg">
-                    <img src="{{ asset('storage/' . $photo) }}" alt="Photo {{ $i + 1 }}" class="w-full h-full object-cover" loading="lazy">
+                <a href="{{ asset('storage/' . $photo) }}" data-fancybox="gallery" class="group rounded-xl overflow-hidden border shadow-sm block aspect-square theme-border theme-tint-bg">
+                    <img src="{{ asset('storage/' . $photo) }}" alt="Photo {{ $i + 1 }}" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">
                 </a>
                 @endforeach
             </div>
@@ -1292,11 +1336,17 @@
     @if(!empty($event->schedules) && count($event->schedules))
     <section class="py-6 px-4">
         <div class="max-w-3xl mx-auto khmer-card p-6 md:p-8 reveal">
-            <div class="text-center mb-6">
-                <span class="text-xl theme-primary-text">⚜️</span>
-                <h2 class="f-moul text-base theme-heading mt-1">{{ $translations['event_info'] }}</h2>
+            <div class="text-center mb-7">
+                <span class="wedding-section-icon mx-auto mb-3" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3.5" y="5.5" width="17" height="15" rx="2.5" />
+                        <path d="M8 3.5v4M16 3.5v4M4 10h16M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01" />
+                    </svg>
+                </span>
+                <h2 class="f-moul text-lg md:text-xl theme-heading">{{ $translations['event_info'] }}</h2>
+                <div class="h-px w-12 mx-auto mt-3" style="background: var(--border-light)"></div>
             </div>
-            <div class="space-y-1">
+            <div class="space-y-3">
                 @foreach($event->schedules as $i => $schedule)
                 @php
                     $rawTime = $schedule['time'] ?? null;
@@ -1312,10 +1362,16 @@
                     }
                 @endphp
                 <div class="khmer-timeline-item">
-                    <div class="khmer-timeline-icon">{{ $i + 1 }}</div>
-                    <div class="flex-1 pt-1">
-                        <div class="text-xs font-bold theme-primary-text">{{ $timeDisplay }}</div>
-                        <div class="f-moul text-xs mt-0.5" style="color: var(--text-color)">
+                    <div class="khmer-timeline-icon">{{ sprintf('%02d', $i + 1) }}</div>
+                    <div class="flex-1 min-w-0">
+                        <div class="schedule-time">
+                            <svg viewBox="0 0 20 20" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="10" cy="10" r="7.5" />
+                                <path d="M10 5.5v4.8l3.1 1.8" />
+                            </svg>
+                            <span>{{ $timeDisplay }}</span>
+                        </div>
+                        <div class="schedule-label f-moul">
                             {{ $schedule['label_' . $lang] ?? ($schedule['label_kh'] ?? ($schedule['label_km'] ?? '')) }}
                         </div>
                     </div>
@@ -1323,9 +1379,15 @@
                 @endforeach
             </div>
             @if($event->address)
-            <div class="mt-8 pt-6 border-t theme-border-light text-center">
-                <span class="text-xs font-bold block mb-1 theme-heading">📍 {{ $translations['location_label'] }}</span>
-                <p class="text-xs font-medium theme-muted-text">{{ $event->address }}</p>
+            <div class="mt-6 pt-5 border-t theme-border-light">
+                <div class="inline-flex items-center gap-2 text-xs font-bold theme-heading mb-2">
+                    <svg viewBox="0 0 20 20" class="h-4 w-4 theme-primary-text" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M16 8.3c0 4.2-6 9.2-6 9.2S4 12.5 4 8.3a6 6 0 1 1 12 0Z" />
+                        <circle cx="10" cy="8" r="2" />
+                    </svg>
+                    {{ $translations['location_label'] }}
+                </div>
+                <p class="text-sm font-medium theme-muted-text">{{ $event->address }}</p>
             </div>
             @endif
         </div>
@@ -1341,9 +1403,24 @@
             <div class="rounded-xl overflow-hidden border aspect-video w-full theme-border iframe-container">
                 {!! $event->google_map !!}
             </div>
+            @elseif(filled($event->address))
+            <div class="rounded-xl overflow-hidden border aspect-video w-full theme-border iframe-container">
+                <iframe
+                    src="https://maps.google.com/maps?q={{ rawurlencode($event->address) }}&amp;output=embed"
+                    class="w-full h-full border-0"
+                    title="{{ $translations['location_label'] }}"
+                    loading="lazy"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen></iframe>
+            </div>
+            <div class="text-center pt-4">
+                <a href="{{ $event->google_map }}" target="_blank" rel="noopener noreferrer" class="btn-gold-royal inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs">
+                    🗺️ {{ $translations['open_maps'] }}
+                </a>
+            </div>
             @else
             <div class="text-center py-4">
-                <a href="{{ $event->google_map }}" target="_blank" rel="noopener" class="btn-gold-royal inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs">
+                <a href="{{ $event->google_map }}" target="_blank" rel="noopener noreferrer" class="btn-gold-royal inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs">
                     🗺️ {{ $translations['open_maps'] }}
                 </a>
             </div>
