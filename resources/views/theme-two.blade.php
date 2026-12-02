@@ -265,7 +265,7 @@
             max-width: 430px;
             width: 100%;
             margin: auto;
-            background: {{ $bgIsLight ? 'rgba(255, 255, 255, 0.78)' : 'rgba(20, 26, 35, 0.80)' }};
+            background: {{ $bgIsLight ? 'rgba(255, 255, 255, 0.96)' : 'rgba(20, 26, 35, 0.96)' }};
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
             border: 1.5px solid rgba(255, 255, 255, 0.85);
