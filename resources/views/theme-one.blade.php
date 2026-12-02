@@ -1303,7 +1303,9 @@
 
       {{-- GALLERY --}}
     @if(($event->portfolios ?? false) && count($event->portfolios) > 0)
-    @php($isLargeGallery = count($event->portfolios) > 9)
+    @php
+        $isLargeGallery = count($event->portfolios) > 9;
+    @endphp
     <section class="py-8 px-4">
         <div class="{{ $isLargeGallery ? 'max-w-5xl' : 'max-w-3xl' }} mx-auto">
             <div class="text-center mb-7 reveal">
