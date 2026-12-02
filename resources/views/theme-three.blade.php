@@ -55,7 +55,7 @@
     };
 
     // Primary accent color from API
-    $themeColor = $sanitizeHex($event->theme_color ?? null, '#D4AF37');
+    $themeColor = $sanitizeHex($event->theme_color ?? null, '#16aeea');
     // Page background color from API
     $bgColor    = $sanitizeHex($event->bg_color ?? null, '#101418');
 
@@ -202,6 +202,22 @@
                 0 2px 4px rgba(0, 0, 0, 0.88),
                 0 4px 12px rgba(0, 0, 0, 0.65),
                 0 0 2px rgba(0, 0, 0, 0.95);
+        }
+
+        .hero-spectrum-text {
+            background: linear-gradient(110deg, var(--primary-bright) 0%, #e8faff 24%, var(--primary) 58%, var(--primary-dark) 100%);
+            background-size: 220% 100%;
+            background-position: 0% 50%;
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.72));
+            animation: weddingSpectrumFlow 7s ease-in-out infinite;
+        }
+
+        @keyframes weddingSpectrumFlow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
         }
 
         /* Dynamic Classes Driven by API Colors */
@@ -485,18 +501,26 @@
             background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border: 1.5px solid rgba(255, 255, 255, 0.98);
+            border: 1.5px solid rgba({{ $primaryRgb }}, 0.35);
             border-radius: 16px;
             padding: 10px 14px;
             min-width: 66px;
-            box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.25), 0 2px 6px rgba(0, 0, 0, 0.08);
+            box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.25), 0 2px 6px rgba(0, 0, 0, 0.08), 0 0 18px rgba({{ $primaryRgb }}, 0.12);
+            animation: countdownGlow 4s ease-in-out infinite;
+        }
+        .countdown-modern:nth-child(2) { animation-delay: 0.35s; }
+        .countdown-modern:nth-child(3) { animation-delay: 0.7s; }
+        .countdown-modern:nth-child(4) { animation-delay: 1.05s; }
+        @keyframes countdownGlow {
+            0%, 100% { transform: translateY(0); box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.25), 0 2px 6px rgba(0, 0, 0, 0.08), 0 0 14px rgba({{ $primaryRgb }}, 0.10); }
+            50% { transform: translateY(-3px); box-shadow: 0 12px 28px -5px rgba(0, 0, 0, 0.25), 0 2px 6px rgba(0, 0, 0, 0.08), 0 0 22px rgba({{ $primaryRgb }}, 0.24); }
         }
 
         #leaves-canvas {
             position: fixed;
             inset: 0;
             pointer-events: none;
-            z-index: 10001; /* Live gold stardust floats over opener & all content */
+            z-index: 10001; /* Floating accent petals and sparkles */
         }
 
         #wedding-page {
@@ -583,6 +607,13 @@
             transition: opacity 0.8s ease, transform 0.8s ease;
         }
         .reveal.in { opacity: 1; transform: translateY(0); }
+
+        @media (prefers-reduced-motion: reduce) {
+            .hero-spectrum-text,
+            .countdown-modern {
+                animation: none !important;
+            }
+        }
 
         .floating-action-btn {
             position: fixed;
@@ -768,15 +799,15 @@
         <div class="relative z-10 w-full max-w-xl mx-auto px-4 py-6 text-center">
             <!-- Royal Celebration Badge (100% Crisp & High Contrast) -->
             <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/30 mb-3 shadow-lg">
-                <span class="text-xs text-amber-300">✨</span>
+                <span class="text-xs theme-bright-text">✨</span>
                 <p class="f-cinzel text-[11px] md:text-xs tracking-[0.25em] text-white font-bold uppercase drop-shadow-sm">
                     {{ $translations['auspicious_blessing'] }}
                 </p>
-                <span class="text-xs text-amber-300">✨</span>
+                <span class="text-xs theme-bright-text">✨</span>
             </div>
 
             <!-- Main Title (Khmer Wedding Invitation) with High-Definition Letter Clarity -->
-            <h1 class="f-modern-title text-2xl md:text-3xl text-white font-bold mb-3 tracking-wide hero-letter-glow leading-snug">
+            <h1 class="f-modern-title text-2xl md:text-3xl hero-spectrum-text font-bold mb-3 tracking-wide leading-snug">
                 {{ $translations['wedding_invitation'] }}
             </h1>
 
@@ -784,7 +815,7 @@
 
             <!-- Couple Names with World-Class Playfair Display / Cinzel Lettering -->
             <div class="my-4 space-y-1.5">
-                <div class="f-modern-name text-3xl md:text-5xl text-white font-bold tracking-wide leading-tight hero-letter-glow">
+                <div class="f-modern-name text-3xl md:text-5xl hero-spectrum-text font-bold tracking-wide leading-tight">
                     {{ $lang == 'km' ? $event->groom_name : $event->groom_name_en }}
                 </div>
 
@@ -794,7 +825,7 @@
                     <span class="h-[1px] w-12 bg-gradient-to-l from-transparent to-white/60 shadow-sm"></span>
                 </div>
 
-                <div class="f-modern-name text-3xl md:text-5xl text-white font-bold tracking-wide leading-tight hero-letter-glow">
+                <div class="f-modern-name text-3xl md:text-5xl hero-spectrum-text font-bold tracking-wide leading-tight">
                     {{ $lang == 'km' ? $event->bride_name : $event->bride_name_en }}
                 </div>
             </div>
@@ -802,7 +833,7 @@
             @if($event->date ?? false)
             <!-- Date Pill (Ultra-Clear High Contrast) -->
             <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-black/45 backdrop-blur-md border border-white/30 text-white text-xs md:text-sm font-semibold tracking-wide shadow-xl mt-3">
-                <span class="text-amber-300">🗓</span>
+                <span class="theme-bright-text">🗓</span>
                 <span class="drop-shadow-sm">{{ \Carbon\Carbon::parse($event->date)->translatedFormat('l, d F Y') }}</span>
             </div>
 
@@ -1087,10 +1118,10 @@
 </div>
 
 <script>
-// ─── LIVE LUXURY GOLD STARDUST & SPARKLE ENGINE ───
+// ─── FLOATING WEDDING PETALS & SPARKLE ENGINE ───
 let spawnModernBurst = null;
 
-(function initGoldDustAtmosphere() {
+(function initWeddingPetalAtmosphere() {
     const canvas = document.getElementById('leaves-canvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -1101,30 +1132,30 @@ let spawnModernBurst = null;
     resize();
     window.addEventListener('resize', resize);
 
-    const goldPalette = [
+    const weddingPalette = [
         '{{ $primaryBright }}',
         '{{ $themeColor }}',
         '{{ $primaryLight }}',
-        'rgba({{ $primaryRgb }}, 0.85)',
-        'rgba({{ $primaryRgb }}, 0.50)',
+        'rgba({{ $primaryRgb }}, 0.72)',
+        'rgba({{ $primaryRgb }}, 0.42)',
         '#FFFFFF',
         '{{ $primaryTint }}'
     ];
 
-    // Drifting gold stardust & diamond sparkles
-    const dust = Array.from({ length: 32 }, () => ({
+    // Soft drifting petals and diamond sparkles in the selected wedding accent.
+    const dust = Array.from({ length: 36 }, () => ({
         x: Math.random() * window.innerWidth,
         y: Math.random() * window.innerHeight,
-        size: 1.5 + Math.random() * 3.5,
-        speedY: 0.35 + Math.random() * 0.85,
-        speedX: (Math.random() - 0.5) * 0.45,
-        swaySpeed: 0.02 + Math.random() * 0.03,
+        size: 2.5 + Math.random() * 4.5,
+        speedY: 0.22 + Math.random() * 0.58,
+        speedX: (Math.random() - 0.5) * 0.38,
+        swaySpeed: 0.015 + Math.random() * 0.025,
         swayOffset: Math.random() * Math.PI * 2,
         rotation: Math.random() * 360,
-        rotSpeed: (Math.random() - 0.5) * 2,
-        color: goldPalette[Math.floor(Math.random() * goldPalette.length)],
-        alpha: 0.3 + Math.random() * 0.6,
-        isSparkle: Math.random() > 0.5
+        rotSpeed: (Math.random() - 0.5) * 1.2,
+        color: weddingPalette[Math.floor(Math.random() * weddingPalette.length)],
+        alpha: 0.2 + Math.random() * 0.38,
+        isSparkle: Math.random() > 0.76
     }));
 
     let burstDust = [];
@@ -1140,7 +1171,7 @@ let spawnModernBurst = null;
                 size: 2 + Math.random() * 4,
                 alpha: 1,
                 decay: 0.015 + Math.random() * 0.02,
-                color: goldPalette[Math.floor(Math.random() * goldPalette.length)]
+                color: weddingPalette[Math.floor(Math.random() * weddingPalette.length)]
             });
         }
     };
@@ -1176,8 +1207,11 @@ let spawnModernBurst = null;
                 ctx.quadraticCurveTo(0, 0, 0, -s);
                 ctx.fill();
             } else {
+                const s = p.size;
                 ctx.beginPath();
-                ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+                ctx.moveTo(0, -s * 1.5);
+                ctx.bezierCurveTo(s * 1.15, -s * 0.75, s * 0.8, s * 0.65, 0, s * 1.5);
+                ctx.bezierCurveTo(-s * 0.8, s * 0.65, -s * 1.15, -s * 0.75, 0, -s * 1.5);
                 ctx.fill();
             }
             ctx.restore();
