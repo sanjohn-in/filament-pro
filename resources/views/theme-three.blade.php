@@ -988,7 +988,7 @@
                 <div class="h-px w-12 mx-auto mt-3" style="background: var(--border-light)"></div>
             </div>
             <div class="grid {{ $isLargeGallery ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' : 'grid-cols-2 md:grid-cols-3' }} gap-3 reveal">
-                @foreach($event->portfolios as $i => $photo)
+                @foreach(array_reverse($event->portfolios) as $i => $photo)
                 <a href="{{ asset('storage/' . $photo) }}" data-fancybox="gallery" class="group rounded-2xl overflow-hidden border border-[var(--border-primary)] shadow-sm block aspect-square bg-[var(--card-bg)]">
                     <img src="{{ asset('storage/' . $photo) }}" alt="Photo {{ $i + 1 }}" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">
                 </a>
