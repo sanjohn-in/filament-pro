@@ -317,16 +317,33 @@
             border-radius: 28px;
             padding: clamp(16px, 2.5vh, 28px) clamp(14px, 3.8vw, 24px) clamp(16px, 2.3vh, 24px);
             text-align: center;
-            box-shadow: 0 25px 60px -10px rgba(0, 0, 0, 0.28), 0 0 35px rgba({{ $primaryRgb }}, 0.18);
+            box-shadow: 0 25px 60px -10px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(255, 255, 255, 0.85) inset, 0 0 45px rgba({{ $primaryRgb }}, 0.25);
             animation: cardFloatIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: hidden;
         }
         .modern-opener-card::after {
             content: '';
             position: absolute;
-            inset: 8px;
-            border: 1px dashed var(--border-light);
+            inset: 10px;
+            border: 1px solid var(--border-primary);
             border-radius: 20px;
             pointer-events: none;
+        }
+        .modern-opener-card-inner-frame {
+            position: absolute;
+            inset: 15px;
+            border: 1px dashed var(--border-light);
+            border-radius: 16px;
+            pointer-events: none;
+        }
+        .modern-couple-plaque {
+            position: relative;
+            background: linear-gradient(135deg, rgba({{ $primaryRgb }}, 0.05), rgba({{ $primaryRgb }}, 0.11));
+            border: 1.5px solid var(--border-primary);
+            border-radius: 18px;
+            padding: 12px 10px;
+            margin: 12px 0;
+            box-shadow: 0 4px 16px rgba({{ $primaryRgb }}, 0.08);
         }
         @keyframes cardFloatIn {
             0% { opacity: 0; transform: translateY(24px) scale(0.96); }
@@ -474,19 +491,16 @@
         .hero-invitation-modern {
             position: relative;
             z-index: 10;
-            max-width: 480px;
+            max-width: 485px;
             width: 100%;
             margin: auto;
-            background: {{ $bgIsLight ? 'rgba(255, 255, 255, 0.86)' : 'rgba(20, 26, 35, 0.85)' }};
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1.5px solid rgba(255, 255, 255, 0.95);
-            border-radius: 32px;
-            padding: clamp(22px, 3.5vh, 34px) clamp(16px, 4vw, 26px);
-            box-shadow: 
-                0 25px 60px -10px rgba(0, 0, 0, 0.15),
-                0 0 0 1px rgba(255, 255, 255, 0.95) inset,
-                0 0 35px rgba({{ $primaryRgb }}, 0.18);
+            background: rgba(8, 15, 25, 0.12);
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+            border: 2px solid rgba(255, 255, 255, 0.82);
+            border-radius: 34px;
+            padding: clamp(24px, 3.8vh, 36px) clamp(16px, 4vw, 28px);
+            box-shadow: 0 25px 65px -10px rgba(0, 0, 0, 0.24), 0 0 35px rgba({{ $primaryRgb }}, 0.16);
         }
         .hero-invitation-modern::before {
             content: '';
@@ -498,22 +512,25 @@
         }
 
         .countdown-modern {
-            background: rgba(255, 255, 255, 0.95);
+            position: relative;
+            background: rgba(0, 0, 0, 0.30);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border: 1.5px solid rgba({{ $primaryRgb }}, 0.35);
-            border-radius: 16px;
-            padding: 10px 14px;
-            min-width: 66px;
-            box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.25), 0 2px 6px rgba(0, 0, 0, 0.08), 0 0 18px rgba({{ $primaryRgb }}, 0.12);
-            animation: countdownGlow 4s ease-in-out infinite;
+            border: 1.5px solid rgba({{ $primaryRgb }}, 0.65);
+            border-radius: 20px;
+            padding: 11px 12px;
+            min-width: 72px;
+            box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.35), 0 0 20px rgba({{ $primaryRgb }}, 0.20);
+            overflow: hidden;
         }
-        .countdown-modern:nth-child(2) { animation-delay: 0.35s; }
-        .countdown-modern:nth-child(3) { animation-delay: 0.7s; }
-        .countdown-modern:nth-child(4) { animation-delay: 1.05s; }
-        @keyframes countdownGlow {
-            0%, 100% { transform: translateY(0); box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.25), 0 2px 6px rgba(0, 0, 0, 0.08), 0 0 14px rgba({{ $primaryRgb }}, 0.10); }
-            50% { transform: translateY(-3px); box-shadow: 0 12px 28px -5px rgba(0, 0, 0, 0.25), 0 2px 6px rgba(0, 0, 0, 0.08), 0 0 22px rgba({{ $primaryRgb }}, 0.24); }
+        .countdown-modern::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-bright), var(--primary), var(--primary-dark));
         }
 
         #leaves-canvas {
@@ -609,10 +626,7 @@
         .reveal.in { opacity: 1; transform: translateY(0); }
 
         @media (prefers-reduced-motion: reduce) {
-            .hero-spectrum-text,
-            .countdown-modern {
-                animation: none !important;
-            }
+            .hero-spectrum-text { animation: none !important; }
         }
 
         .floating-action-btn {
@@ -658,6 +672,7 @@
     <div class="opener-bg-tint"></div>
     @endif
     <div class="modern-opener-card">
+        <div class="modern-opener-card-inner-frame"></div>
         
         <!-- Authentic Khmer Wedding Emblem: Interlocking Rings, Diamond Solitaire & Modern Laurel -->
         <svg class="w-28 h-14 mx-auto mb-1.5" viewBox="0 0 130 64" fill="none">
@@ -732,13 +747,19 @@
             {!! nl2br(e($translations['invite_msg'])) !!}
         </p>
 
-        <div class="bg-[var(--card-bg)] border border-[var(--border-primary)] rounded-2xl py-3 px-2 mb-5 shadow-sm">
-            <div class="f-moul text-base theme-bright-text">
-                {{ $lang == 'km' ? $event->groom_name : $event->groom_name_en }}
-            </div>
-            <div class="theme-primary-text text-xs my-0.5">&amp;</div>
-            <div class="f-moul text-base theme-bright-text">
-                {{ $lang == 'km' ? $event->bride_name : $event->bride_name_en }}
+        <div class="modern-couple-plaque">
+            <div class="grid grid-cols-[1fr_auto_1fr] items-center">
+                <div class="text-right pr-2 sm:pr-3">
+                    <span class="text-[10px] theme-muted-text block uppercase tracking-wider">{{ $translations['groom_title'] }}</span>
+                    <div class="f-moul text-sm md:text-base theme-heading mt-0.5 leading-snug">{{ $lang == 'km' ? $event->groom_name : $event->groom_name_en }}</div>
+                </div>
+                <div class="flex flex-col items-center justify-center px-1">
+                    <span class="w-6 h-6 rounded-full border border-[var(--border-primary)] bg-[var(--card-bg)] flex items-center justify-center text-[10px] f-moul theme-primary-text shadow-sm">&amp;</span>
+                </div>
+                <div class="text-left pl-2 sm:pl-3">
+                    <span class="text-[10px] theme-muted-text block uppercase tracking-wider">{{ $translations['bride_title'] }}</span>
+                    <div class="f-moul text-sm md:text-base theme-heading mt-0.5 leading-snug">{{ $lang == 'km' ? $event->bride_name : $event->bride_name_en }}</div>
+                </div>
             </div>
         </div>
 
@@ -796,7 +817,14 @@
     <section class="hero-banner" @if($event->cover_image) style="background-image: url('{{ asset('storage/' . $event->cover_image) }}');" @endif>
         <div class="hero-overlay"></div>
 
-        <div class="relative z-10 w-full max-w-xl mx-auto px-4 py-6 text-center">
+        <div class="hero-invitation-modern text-center">
+            <svg class="w-24 h-12 mx-auto mb-2" viewBox="0 0 130 64" fill="none" aria-hidden="true">
+                <path d="M65 52C49 56 31 53 18 44c9-2 18 0 27 4M65 52c16 4 34 1 47-8-9-2-18 0-27 4M22 42c-7-6-9-14-14-22 8 7 16 11 25 15M108 42c7-6 9-14 14-22-8 7-16 11-25 15" stroke="var(--primary-bright)" stroke-width="1.8" stroke-linecap="round"/>
+                <ellipse cx="52" cy="34" rx="15" ry="17" stroke="var(--primary-bright)" stroke-width="3.5"/>
+                <ellipse cx="78" cy="34" rx="15" ry="17" stroke="var(--primary-bright)" stroke-width="3.5"/>
+                <path d="M63 26c4 5 4 12 0 17M78 4l7 7-2 6h-10l-2-6 7-7Z" stroke="var(--primary-bright)" stroke-width="2" stroke-linejoin="round"/>
+                <circle cx="8" cy="20" r="2" fill="var(--primary-bright)"/><circle cx="122" cy="20" r="2" fill="var(--primary-bright)"/>
+            </svg>
             <!-- Royal Celebration Badge (100% Crisp & High Contrast) -->
             <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/30 mb-3 shadow-lg">
                 <span class="text-xs theme-bright-text">✨</span>
@@ -815,18 +843,30 @@
 
             <!-- Couple Names with World-Class Playfair Display / Cinzel Lettering -->
             <div class="my-4 space-y-1.5">
-                <div class="f-modern-name text-3xl md:text-5xl hero-spectrum-text font-bold tracking-wide leading-tight">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-black/20 backdrop-blur-sm border border-white/45 mb-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[var(--primary-bright)]"></span>
+                        <span class="text-[11px] md:text-xs uppercase tracking-widest font-black text-white drop-shadow">{{ $translations['groom_title'] }}</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[var(--primary-bright)]"></span>
+                    </div>
+                    <div class="f-modern-name text-3xl md:text-5xl hero-spectrum-text font-bold tracking-wide leading-tight">
                     {{ $lang == 'km' ? $event->groom_name : $event->groom_name_en }}
+                    </div>
                 </div>
 
-                <div class="flex items-center justify-center gap-3 my-2">
-                    <span class="h-[1px] w-12 bg-gradient-to-r from-transparent to-white/60 shadow-sm"></span>
-                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-black/40 backdrop-blur-md border border-white/35 text-white text-xs font-serif italic shadow-md">&amp;</span>
-                    <span class="h-[1px] w-12 bg-gradient-to-l from-transparent to-white/60 shadow-sm"></span>
+                <div class="py-1 flex items-center justify-center">
+                    <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br from-[var(--primary-bright)] to-[var(--primary-dark)] border-[5px] border-white/75 text-white text-xl font-serif italic shadow-lg shadow-black/25">&amp;</div>
                 </div>
 
-                <div class="f-modern-name text-3xl md:text-5xl hero-spectrum-text font-bold tracking-wide leading-tight">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-black/20 backdrop-blur-sm border border-white/45 mb-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[var(--primary-bright)]"></span>
+                        <span class="text-[11px] md:text-xs uppercase tracking-widest font-black text-white drop-shadow">{{ $translations['bride_title'] }}</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[var(--primary-bright)]"></span>
+                    </div>
+                    <div class="f-modern-name text-3xl md:text-5xl hero-spectrum-text font-bold tracking-wide leading-tight">
                     {{ $lang == 'km' ? $event->bride_name : $event->bride_name_en }}
+                    </div>
                 </div>
             </div>
 
@@ -838,11 +878,11 @@
             </div>
 
             <!-- 4 Modern Countdown Tiles (Clean Pearl Cards with Sharp Numbers) -->
-            <div id="countdown" class="flex justify-center gap-2.5 md:gap-3.5 mt-5">
+            <div id="countdown" class="flex justify-center gap-2 md:gap-3 mt-4">
                 @foreach(['days', 'hours', 'minutes', 'seconds'] as $key)
                 <div class="countdown-modern">
-                    <div id="cd-{{ $key }}" class="f-cinzel text-xl md:text-2xl font-black theme-primary-text leading-none mb-1">00</div>
-                    <div class="text-[9.5px] uppercase font-bold text-slate-700 tracking-wider leading-tight">{{ $translations[$key] }}</div>
+                    <div id="cd-{{ $key }}" class="f-cinzel text-2xl md:text-3xl font-black theme-primary-text leading-none">00</div>
+                    <div class="text-[10px] md:text-[11px] uppercase font-black text-white mt-1 tracking-wider leading-tight drop-shadow-sm">{{ $translations[$key] }}</div>
                 </div>
                 @endforeach
             </div>
