@@ -494,10 +494,10 @@
             max-width: 485px;
             width: 100%;
             margin: auto;
-            background: rgba(8, 15, 25, 0.12);
-            backdrop-filter: blur(3px);
+            /* background: rgba(8, 15, 25, 0.12); */
+            /* backdrop-filter: blur(3px); */
             -webkit-backdrop-filter: blur(3px);
-            border: 2px solid rgba(255, 255, 255, 0.82);
+            /* border: 2px solid rgba(255, 255, 255, 0.82); */
             border-radius: 34px;
             padding: clamp(24px, 3.8vh, 36px) clamp(16px, 4vw, 28px);
             box-shadow: 0 25px 65px -10px rgba(0, 0, 0, 0.24), 0 0 35px rgba({{ $primaryRgb }}, 0.16);
