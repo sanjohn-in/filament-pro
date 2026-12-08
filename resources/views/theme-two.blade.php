@@ -886,6 +886,7 @@
                     $endTimeDisplay = $formatScheduleTime($schedule['end_time'] ?? null);
                     if ($endTimeDisplay) $timeDisplay .= ' – ' . $endTimeDisplay;
                 @endphp
+                @if(!array_key_exists('show_note', $schedule) || filter_var($schedule['show_note'], FILTER_VALIDATE_BOOLEAN))
                 <div class="timeline-lotus-item">
                     <div class="timeline-lotus-icon">{{ sprintf('%02d', $i + 1) }}</div>
                     <div class="flex-1 min-w-0">
@@ -904,6 +905,7 @@
                         @endif
                     </div>
                 </div>
+                @endif
                 @endforeach
             </div>
             @if($event->address)

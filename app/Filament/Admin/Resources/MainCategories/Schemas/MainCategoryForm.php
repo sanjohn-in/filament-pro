@@ -160,7 +160,7 @@ class MainCategoryForm
                                         ->placeholder('e.g. Photo session')
                                         ->rows(2),
                                     Toggle::make('show_note')
-                                        ->label(__('messages.show_schedule_note'))
+                                        ->label(__('messages.show_schedule_item'))
                                         ->helperText(__('messages.show_schedule_note_helper'))
                                         ->default(false)
                                         ->columnSpanFull(),
