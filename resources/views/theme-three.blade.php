@@ -918,6 +918,39 @@
         </div>
     </section>
 
+    {{-- GALLERY --}}
+    @if(($event->portfolios ?? false) && count($event->portfolios) > 0)
+    @php
+        $isLargeGallery = count($event->portfolios) > 9;
+    @endphp
+    <section class="py-8 px-4">
+        <div class="{{ $isLargeGallery ? 'max-w-5xl' : 'max-w-3xl' }} mx-auto">
+            <div class="text-center mb-7 reveal">
+                <div class="flex items-center justify-center gap-3 mb-3">
+                    <span class="h-px w-10" style="background: var(--border-primary)"></span>
+                    <span class="wedding-section-icon" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12.5" cy="19" r="8.5" />
+                            <circle cx="19.5" cy="19" r="8.5" />
+                            <path d="m16 4.5-2.7 3.6L16 11l2.7-2.9L16 4.5Z" />
+                        </svg>
+                    </span>
+                    <span class="h-px w-10" style="background: var(--border-primary)"></span>
+                </div>
+                <h2 class="f-moul text-lg md:text-xl theme-heading">{{ $translations['gallery_title'] }}</h2>
+                <div class="h-px w-12 mx-auto mt-3" style="background: var(--border-light)"></div>
+            </div>
+            <div class="grid {{ $isLargeGallery ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' : 'grid-cols-2 md:grid-cols-3' }} gap-3 reveal">
+                @foreach(array_reverse($event->portfolios) as $i => $photo)
+                <a href="{{ asset('storage/' . $photo) }}" data-fancybox="gallery" class="group rounded-2xl overflow-hidden border border-[var(--border-primary)] shadow-sm block aspect-square bg-[var(--card-bg)]">
+                    <img src="{{ asset('storage/' . $photo) }}" alt="Photo {{ $i + 1 }}" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">
+                </a>
+                @endforeach
+            </div>
+        </div>
+    </section>
+    @endif
+
     {{-- SCHEDULE --}}
     @if(!empty($event->schedules) && count($event->schedules))
     <section class="py-6 px-4">
@@ -1015,39 +1048,6 @@
                 </a>
             </div>
             @endif
-        </div>
-    </section>
-    @endif
-
-    {{-- GALLERY --}}
-    @if(($event->portfolios ?? false) && count($event->portfolios) > 0)
-    @php
-        $isLargeGallery = count($event->portfolios) > 9;
-    @endphp
-    <section class="py-8 px-4">
-        <div class="{{ $isLargeGallery ? 'max-w-5xl' : 'max-w-3xl' }} mx-auto">
-            <div class="text-center mb-7 reveal">
-                <div class="flex items-center justify-center gap-3 mb-3">
-                    <span class="h-px w-10" style="background: var(--border-primary)"></span>
-                    <span class="wedding-section-icon" aria-hidden="true">
-                        <svg viewBox="0 0 32 32" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12.5" cy="19" r="8.5" />
-                            <circle cx="19.5" cy="19" r="8.5" />
-                            <path d="m16 4.5-2.7 3.6L16 11l2.7-2.9L16 4.5Z" />
-                        </svg>
-                    </span>
-                    <span class="h-px w-10" style="background: var(--border-primary)"></span>
-                </div>
-                <h2 class="f-moul text-lg md:text-xl theme-heading">{{ $translations['gallery_title'] }}</h2>
-                <div class="h-px w-12 mx-auto mt-3" style="background: var(--border-light)"></div>
-            </div>
-            <div class="grid {{ $isLargeGallery ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' : 'grid-cols-2 md:grid-cols-3' }} gap-3 reveal">
-                @foreach(array_reverse($event->portfolios) as $i => $photo)
-                <a href="{{ asset('storage/' . $photo) }}" data-fancybox="gallery" class="group rounded-2xl overflow-hidden border border-[var(--border-primary)] shadow-sm block aspect-square bg-[var(--card-bg)]">
-                    <img src="{{ asset('storage/' . $photo) }}" alt="Photo {{ $i + 1 }}" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">
-                </a>
-                @endforeach
-            </div>
         </div>
     </section>
     @endif
