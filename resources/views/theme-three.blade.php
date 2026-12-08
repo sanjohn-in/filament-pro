@@ -885,17 +885,18 @@
             <div class="space-y-3">
                 @foreach($event->schedules as $i => $schedule)
                 @php
-                    $rawTime = $schedule['time'] ?? null;
-                    $hour    = $rawTime ? (int) explode(':', $rawTime)[0] : null;
-                    $isPM    = $hour !== null && $hour >= 12;
-                    if ($rawTime) {
-                        $h12         = $hour === 0 ? 12 : ($hour > 12 ? $hour - 12 : $hour);
-                        $min         = explode(':', $rawTime)[1] ?? '00';
-                        $period      = $lang === 'en' ? ($isPM ? 'PM' : 'AM') : ($isPM ? ($hour >= 17 ? 'ល្ងាច' : 'រសៀល') : 'ព្រឹក');
-                        $timeDisplay = ($lang === 'en' ? '' : 'ម៉ោង ') . $h12 . ':' . $min . ' ' . $period;
-                    } else {
-                        $timeDisplay = '-';
-                    }
+                    $formatScheduleTime = function ($rawTime) use ($lang) {
+                        if (! $rawTime) return null;
+                        $hour = (int) explode(':', $rawTime)[0];
+                        $isPM = $hour >= 12;
+                        $h12 = $hour === 0 ? 12 : ($hour > 12 ? $hour - 12 : $hour);
+                        $min = explode(':', $rawTime)[1] ?? '00';
+                        $period = $lang === 'en' ? ($isPM ? 'PM' : 'AM') : ($isPM ? ($hour >= 17 ? 'ល្ងាច' : 'រសៀល') : 'ព្រឹក');
+                        return ($lang === 'en' ? '' : 'ម៉ោង ') . $h12 . ':' . $min . ' ' . $period;
+                    };
+                    $timeDisplay = $formatScheduleTime($schedule['time'] ?? null) ?? '-';
+                    $endTimeDisplay = $formatScheduleTime($schedule['end_time'] ?? null);
+                    if ($endTimeDisplay) $timeDisplay .= ' – ' . $endTimeDisplay;
                 @endphp
                 <div class="timeline-modern-item">
                     <div class="timeline-modern-dot">{{ sprintf('%02d', $i + 1) }}</div>

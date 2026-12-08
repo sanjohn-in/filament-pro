@@ -10,6 +10,7 @@ use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\TimePicker;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
@@ -52,7 +53,7 @@ class MainCategoryForm
                                     ->label(__('messages.slug')),
 
                                 DatePicker::make('date')
-                                    ->native(false)
+                                    ->native()
                                     ->required()
                                     ->live(onBlur: true)
                                     ->afterStateUpdated(function ($state, callable $set, $record): void {
@@ -69,13 +70,11 @@ class MainCategoryForm
                                     })
                                     ->label(__('messages.date')),
 
-                                Select::make('time')
+                                TimePicker::make('time')
                                     ->label(__('messages.time'))
-                                    ->options(self::timeOptions(...))
-                                    ->optionsLimit(96)
-                                    ->searchable()
                                     ->native(false)
-                                    ->placeholder(__('messages.select_time'))
+                                    ->seconds(false)
+                                    ->minutesStep(5)
                                     ->required(),
 
                                 Select::make('music_id')
@@ -130,6 +129,7 @@ class MainCategoryForm
 
                             Repeater::make('schedules')
                                 ->label(__('messages.schedules', ['default' => 'Event Schedules']))
+                                ->helperText(__('messages.schedules_helper'))
                                 ->schema([
                                     TextInput::make('label_kh')
                                         ->label(__('messages.ceremony_label_kh', ['default' => 'Label Kh']))
@@ -139,13 +139,17 @@ class MainCategoryForm
                                         ->label(__('messages.ceremony_label_en', ['default' => 'Label En']))
                                         ->placeholder('e.g. Wedding ceremony, Reception…')
                                         ->required(),
-                                    Select::make('time')
+                                    TimePicker::make('time')
                                         ->label(__('messages.ceremony_time', ['default' => 'Time']))
-                                        ->options(self::timeOptions(...))
-                                        ->optionsLimit(96)
-                                        ->searchable()
-                                        ->native(false)
-                                        ->placeholder(__('messages.select_time', ['default' => 'Select time']))
+                                        ->native()
+                                        ->seconds(false)
+                                        ->minutesStep(5)
+                                        ->required(),
+                                    TimePicker::make('end_time')
+                                        ->label(__('messages.ceremony_end_time'))
+                                        ->native()
+                                        ->seconds(false)
+                                        ->minutesStep(5)
                                         ->required(),
                                 ])
                                 ->columns(2)
@@ -268,23 +272,4 @@ class MainCategoryForm
         ]);
     }
 
-    private static function timeOptions(): array
-    {
-        $times = [];
-
-        foreach (['AM', 'PM'] as $period) {
-            $startHour = $period === 'AM' ? 0 : 12;
-            $endHour = $period === 'AM' ? 12 : 24;
-
-            for ($hour = $startHour; $hour < $endHour; $hour++) {
-                foreach ([0, 15, 30, 45] as $minute) {
-                    $value = sprintf('%02d:%02d', $hour, $minute);
-                    $displayHour = $hour === 0 ? 12 : ($hour > 12 ? $hour - 12 : $hour);
-                    $times[$value] = sprintf('%d:%02d %s', $displayHour, $minute, $period);
-                }
-            }
-        }
-
-        return $times;
-    }
 }

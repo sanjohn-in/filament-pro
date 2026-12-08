@@ -84,7 +84,7 @@ class GuestResource extends Resource
         return static::getModel()::when(
             session()->has('main_category_id'),
             fn ($query) => $query->where('main_category_id', session('main_category_id'))
-        )->count();
+        )->sum('party_size');
     }
 
 }
