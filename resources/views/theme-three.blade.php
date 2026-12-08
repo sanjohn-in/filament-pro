@@ -321,6 +321,16 @@
             animation: cardFloatIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
             overflow: hidden;
         }
+        #opener .modern-opener-card h1,
+        #opener .modern-opener-card h2,
+        #opener .modern-opener-card p,
+        #opener .modern-couple-plaque {
+            font-weight: 600;
+        }
+        #opener .modern-opener-card .f-moul {
+            font-weight: 700;
+            -webkit-text-stroke: 0.25px currentColor;
+        }
         .modern-opener-card::after {
             content: '';
             position: absolute;
@@ -732,18 +742,18 @@
             <circle cx="65" cy="8" r="1.5" fill="var(--primary-bright)"/>
         </svg>
 
-        <h1 class="f-moul text-base md:text-lg gold-modern-gradient mb-2">
+        <h1 class="f-moul text-base md:text-lg gold-modern-gradient mb-2 font-bold">
             {{ $translations['wedding_invitation'] }}
         </h1>
 
         <div class="w-16 h-0.5 mx-auto bg-[var(--primary)]/60 my-3"></div>
 
         <p class="text-xs theme-muted-text mb-1">{{ $translations['respectfully_to'] }}</p>
-        <h2 id="opener-guest-name" class="f-moul text-lg theme-bright-text mb-3 leading-snug">
+        <h2 id="opener-guest-name" class="f-moul text-lg theme-bright-text mb-3 leading-snug font-bold">
             {{ $guest->name ?? $translations['guest_honor_title'] }}
         </h2>
 
-        <p class="text-xs theme-subtext leading-relaxed px-2 mb-4">
+        <p class="text-xs theme-subtext leading-relaxed px-2 mb-4 font-semibold">
             {!! nl2br(e($translations['invite_msg'])) !!}
         </p>
 
@@ -751,20 +761,20 @@
             <div class="grid grid-cols-[1fr_auto_1fr] items-center">
                 <div class="text-right pr-2 sm:pr-3">
                     <span class="text-[10px] theme-muted-text block uppercase tracking-wider">{{ $translations['groom_title'] }}</span>
-                    <div class="f-moul text-sm md:text-base theme-heading mt-0.5 leading-snug">{{ $lang == 'km' ? $event->groom_name : $event->groom_name_en }}</div>
+                    <div class="f-moul text-sm md:text-base theme-heading mt-0.5 leading-snug font-bold">{{ $lang == 'km' ? $event->groom_name : $event->groom_name_en }}</div>
                 </div>
                 <div class="flex flex-col items-center justify-center px-1">
                     <span class="w-6 h-6 rounded-full border border-[var(--border-primary)] bg-[var(--card-bg)] flex items-center justify-center text-[10px] f-moul theme-primary-text shadow-sm">&amp;</span>
                 </div>
                 <div class="text-left pl-2 sm:pl-3">
                     <span class="text-[10px] theme-muted-text block uppercase tracking-wider">{{ $translations['bride_title'] }}</span>
-                    <div class="f-moul text-sm md:text-base theme-heading mt-0.5 leading-snug">{{ $lang == 'km' ? $event->bride_name : $event->bride_name_en }}</div>
+                    <div class="f-moul text-sm md:text-base theme-heading mt-0.5 leading-snug font-bold">{{ $lang == 'km' ? $event->bride_name : $event->bride_name_en }}</div>
                 </div>
             </div>
         </div>
 
         @if($event->date ?? false)
-        <p class="text-xs theme-muted-text mb-5">
+        <p class="text-xs theme-muted-text mb-5 font-semibold">
             🗓 {{ \Carbon\Carbon::parse($event->date)->translatedFormat('l, d F Y') }}
         </p>
         @endif
