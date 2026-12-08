@@ -151,6 +151,19 @@ class MainCategoryForm
                                         ->seconds(false)
                                         ->minutesStep(5)
                                         ->required(),
+                                    Textarea::make('note_kh')
+                                        ->label(__('messages.ceremony_note_kh'))
+                                        ->placeholder('ឧ. ពេលនេះថតរូបអនុស្សាវរីយ៍')
+                                        ->rows(2),
+                                    Textarea::make('note_en')
+                                        ->label(__('messages.ceremony_note_en'))
+                                        ->placeholder('e.g. Photo session')
+                                        ->rows(2),
+                                    Toggle::make('show_note')
+                                        ->label(__('messages.show_schedule_note'))
+                                        ->helperText(__('messages.show_schedule_note_helper'))
+                                        ->default(false)
+                                        ->columnSpanFull(),
                                 ])
                                 ->columns(2)
                                 ->addActionLabel(__('messages.add_schedule'))

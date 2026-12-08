@@ -911,6 +911,9 @@
                         <div class="schedule-label f-moul">
                             {{ $schedule['label_' . $lang] ?? ($schedule['label_kh'] ?? ($schedule['label_km'] ?? '')) }}
                         </div>
+                        @if(($schedule['show_note'] ?? false) && filled($schedule['note_' . ($lang === 'en' ? 'en' : 'kh')] ?? null))
+                            <div class="mt-1 text-sm opacity-75">{{ $schedule['note_' . ($lang === 'en' ? 'en' : 'kh')] }}</div>
+                        @endif
                     </div>
                 </div>
                 @endforeach
